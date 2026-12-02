@@ -9,7 +9,6 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
-        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe app.py"
     }
 
     stages {
@@ -24,10 +23,12 @@ pipeline {
         stage('2. Application Build & Test') {
             steps {
                 echo 'Checking Python version...'
-                bat '"%PYTHON%" --version'
+
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" --version'
 
                 echo 'Running Python application...'
-                bat '"%PYTHON%" app.py'
+
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" app.py'
             }
         }
 
@@ -35,34 +36,33 @@ pipeline {
             steps {
                 echo 'Building Docker image...'
 
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
+                bat 'docker build -t localhost:5000/abh-app:%BUILD_NUMBER% -t localhost:5000/abh-app:latest .'
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                echo 'Pushing Docker image to local registry...'
+                echo 'Pushing Docker image to registry...'
 
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+                bat 'docker push localhost:5000/abh-app:%BUILD_NUMBER%'
 
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:latest"
+                bat 'docker push localhost:5000/abh-app:latest'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded!"
-            echo "Docker Image: ${REGISTRY}/${IMAGE_NAME}:latest"
-            echo "Build Tag: ${BUILD_NUMBER}"
+            echo 'Pipeline succeeded!'
+            echo 'Docker image successfully pushed to local registry.'
         }
 
         failure {
-            echo "Pipeline failed! Check the Console Output for errors."
+            echo 'Pipeline failed! Check Console Output.'
         }
 
         always {
-            echo "Jenkins pipeline execution completed."
+            echo 'Jenkins pipeline execution completed.'
         }
     }
 }
