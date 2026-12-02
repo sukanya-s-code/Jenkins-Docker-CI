@@ -9,6 +9,10 @@ pipeline {
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "abh-app"
+
+        PYTHON = "C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
+
+        DOCKER = "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -16,6 +20,7 @@ pipeline {
         stage('1. Checkout Code') {
             steps {
                 echo 'Checking out source code from GitHub...'
+
                 checkout scm
             }
         }
@@ -24,41 +29,56 @@ pipeline {
             steps {
                 echo 'Checking Python version...'
 
-                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" --version'
+                bat '"%PYTHON%" --version'
 
                 echo 'Running Python application...'
 
-                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" app.py'
+                bat '"%PYTHON%" app.py'
             }
         }
 
         stage('3. Build & Tag Docker Image') {
             steps {
+                echo 'Checking Docker version...'
+
+                bat '"%DOCKER%" --version'
+
+                echo 'Checking Docker Engine...'
+
+                bat '"%DOCKER%" info'
+
                 echo 'Building Docker image...'
 
-                bat 'docker build -t localhost:5000/abh-app:%BUILD_NUMBER% -t localhost:5000/abh-app:latest .'
+                bat '"%DOCKER%" build -t localhost:5000/abh-app:%BUILD_NUMBER% -t localhost:5000/abh-app:latest .'
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                echo 'Pushing Docker image to registry...'
+                echo 'Pushing Docker image to local registry...'
 
-                bat 'docker push localhost:5000/abh-app:%BUILD_NUMBER%'
+                bat '"%DOCKER%" push localhost:5000/abh-app:%BUILD_NUMBER%'
 
-                bat 'docker push localhost:5000/abh-app:latest'
+                bat '"%DOCKER%" push localhost:5000/abh-app:latest'
             }
         }
     }
 
     post {
+
         success {
-            echo 'Pipeline succeeded!'
-            echo 'Docker image successfully pushed to local registry.'
+            echo '===================================='
+            echo 'PIPELINE EXECUTED SUCCESSFULLY!'
+            echo '===================================='
+
+            echo "Docker Image: localhost:5000/abh-app:latest"
+
+            echo "Build Number: ${BUILD_NUMBER}"
         }
 
         failure {
-            echo 'Pipeline failed! Check Console Output.'
+            echo 'PIPELINE FAILED!'
+            echo 'Please check Jenkins Console Output.'
         }
 
         always {
