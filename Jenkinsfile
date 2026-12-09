@@ -1,10 +1,9 @@
-
 pipeline {
     agent any
 
     environment {
         REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-a"
+        IMAGE_NAME = "abh-app"
     }
 
     stages {
@@ -20,7 +19,7 @@ pipeline {
             }
         }
 
-      stage('3. Build & Tag Docker Image') {
+        stage('3. Build & Tag Docker Image') {
             steps {
                 bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} -t ${REGISTRY}/${IMAGE_NAME}:latest ."
             }
